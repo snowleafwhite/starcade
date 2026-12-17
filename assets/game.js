@@ -2,7 +2,8 @@
 const q=id=>document.getElementById(id);
 const frame=q('frame'),canvas=q('unity-canvas'),landing=q('landing');
 const start=q('start'),loading=q('loading'),statusLine=q('status');
-const base=new URL('./',document.baseURI);
+const base=new URL(document.body.dataset.build,document.baseURI);
+const gameName=document.body.dataset.product;
 let failed=false,started=false;
 function error(text){
   if(failed)return;
@@ -34,7 +35,7 @@ q('expand').onclick=async()=>{
     canvas.focus();
   }catch{q('hint').textContent='浏览器未允许全屏，请使用 F11'}
 };
-if(matchMedia('(orientation:portrait)').matches)q('hint').textContent='建议横屏 · 首次加载约 97 MB';
+if(matchMedia('(orientation:portrait)').matches)q('hint').prepend('建议横屏 · ');
 const fetchFile=window.fetch.bind(window);
 const downloaded=new Map();
 const preloaded=new Map();
@@ -59,7 +60,7 @@ async function part(path,signal){
     signal?.addEventListener('abort',stop,{once:true});
     const timeout=setTimeout(stop,120000);
     try{
-      const response=await fetchFile(new URL(path,base).href,{signal:controller.signal});
+      const response=await fetchFile(new URL('data/'+path,base).href,{signal:controller.signal});
       if(!response.ok||response.status===204)throw new Error(path+' HTTP '+response.status);
       const reader=response.body.getReader(),chunks=[];
       let bytes=0;
@@ -134,12 +135,12 @@ start.onclick=async()=>{
     if(location.protocol==='file:')return error('请通过网站地址打开，浏览器无法直接从文件夹运行 Unity。');
     if(!window.DecompressionStream||!window.WebAssembly||!document.createElement('canvas').getContext('webgl2'))
       return error('请在支持 WebGL 2 的新版 Edge 或 Chrome 中打开，并开启硬件加速。');
-    const manifest=await fetchFile('files.json',{cache:'no-cache'});
+    const manifest=await fetchFile(new URL('files.json',base),{cache:'no-cache'});
     if(!manifest.ok)throw new Error('HTTP '+manifest.status);
     await useFiles(await manifest.json());
     await createUnityInstance(canvas,{
-      dataUrl:'build.data',frameworkUrl:'runtime.js',codeUrl:'build.wasm',
-      streamingAssetsUrl:'StreamingAssets',companyName:'Starcade',productName:'KingdomDream',
+      dataUrl:new URL('build.data',base).href,frameworkUrl:new URL('runtime.js',base).href,codeUrl:new URL('build.wasm',base).href,
+      streamingAssetsUrl:new URL('StreamingAssets',base).href,companyName:'Starcade',productName:gameName,
       productVersion:'1.0',autoSyncPersistentDataPath:true,
       cacheControl:()=>'no-store',devicePixelRatio:Math.min(1.5,devicePixelRatio||1),
       showBanner:banner
@@ -154,9 +155,3 @@ start.onclick=async()=>{
     error('加载未完成，请检查网络并使用新版电脑浏览器重试。');
   }
 };
-
-
-
-
-
-

@@ -8,12 +8,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; connect-src 'self' blob:; worker-src 'self' blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>王国之梦 · 在线试玩</title>
 <meta name="description" content="在分岔的地图中选择路线，构筑卡组，迎战王国的首领。一款可在电脑浏览器中游玩的回合制卡牌游戏。">
-<link rel="icon" href="castle.webp">
-<link rel="stylesheet" href="game.css">
-<script defer src="engine.js"></script><script defer src="game.js?v=2"></script>
+<link rel="icon" href="kingdom/castle.webp">
+<link rel="stylesheet" href="assets/game.css">
+<script defer src="kingdom/engine.js"></script><script defer src="assets/game.js"></script>
 </head>
-<body>
-<header><div class="brand"><svg viewBox="0 0 30 27" aria-hidden="true"><path fill="#ffdc90" d="M1 6l8 5 6-10 6 10 8-5-4 15H5zM5 23h20v3H5z"/><path fill="#493416" d="M15 10l3 4-3 4-3-4z"/></svg>王国之梦</div>
+<body class="kingdom" data-build="kingdom/" data-product="KingdomDream">
+<header><a class="brand" href="./games/" title="返回游戏列表"><svg viewBox="0 0 30 27" aria-hidden="true"><path fill="#ffdc90" d="M1 6l8 5 6-10 6 10 8-5-4 15H5zM5 23h20v3H5z"/><path fill="#493416" d="M15 10l3 4-3 4-3-4z"/></svg>王国之梦</a>
+<a href="./herotale/" class="switch">Herotale</a>
 <button id="help">游玩指南</button>
 <button id="expand" aria-label="切换全屏" title="切换全屏"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg></button>
 </header>

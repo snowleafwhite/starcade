@@ -13,7 +13,7 @@ button:hover{background:#ffffff23}button:focus-visible{outline:3px solid var(--g
 #frame{position:relative;overflow:hidden;border-radius:16px;box-shadow:0 16px 48px #020b1444,0 0 0 1px #ffffff29;background:#070d12;aspect-ratio:16/9;display:grid;place-items:center}
 canvas{width:100%;aspect-ratio:16/9;display:block;outline:none}
 #frame:fullscreen{width:100vw;height:100dvh;border-radius:0}#frame:fullscreen canvas{width:min(100vw,177.7778dvh)}
-#landing{position:absolute;inset:0;display:flex;align-items:end;padding:5% 5.5%;background:linear-gradient(90deg,#071c34bc,transparent 74%),linear-gradient(0deg,#051528cc,transparent 64%),url(castle.webp) center/cover}
+#landing{position:absolute;inset:0;display:flex;align-items:end;padding:5% 5.5%;background:linear-gradient(90deg,#071c34bc,transparent 74%),linear-gradient(0deg,#051528cc,transparent 64%),url(../kingdom/castle.webp) center/cover}
 .eyebrow{color:var(--gold);font-weight:600;font-size:clamp(12px,1.1vw,18px);letter-spacing:3px}
 h1{font:bold clamp(38px,5.8vw,92px)/1.2 "STZhongsong","SimSun",serif;margin:.22em 0;letter-spacing:.08em;text-shadow:0 4px 24px #07132066}
 p{margin:0 0 1.5em;color:#edf4fc}#line{font-size:clamp(14px,1.28vw,21px)}
@@ -24,6 +24,23 @@ progress{width:100%;height:9px;accent-color:#ffda8c}
 #status{font-size:14px;color:var(--gold);font-variant-numeric:tabular-nums}
 dialog{background:#142a3a;color:white;border:1px solid #ffffff2a;border-radius:16px;padding:1.5rem 2rem;width:min(92vw,480px)}
 dialog::backdrop{background:#071323b0;backdrop-filter:blur(5px)}dialog p{font-size:15px;margin-bottom:14px;line-height:1.8}dialog button{float:right;font-size:22px;padding:0 12px}dialog h2{margin:0 0 20px;color:var(--gold)}
+.switch{display:flex;align-items:center;gap:9px;color:#e1edea;text-decoration:none;font-size:15px;padding:5px 10px;border-radius:8px}
+.switch:before{content:"⇄";font-size:20px;color:var(--gold)}
+.switch:hover,.switch:focus-visible{background:#fff1;color:var(--gold)}
+kbd{font:600 .9em/1.9 "Segoe UI",sans-serif;color:#fff0c2;padding:.08em .38em;background:#ffffff0a;border:1px solid #ffffff47;border-bottom-width:2px;border-radius:5px}
+.brand{color:inherit;text-decoration:none}.brand:hover,.brand:focus-visible{color:var(--gold)}
+.hero{background:radial-gradient(ellipse at 70% 20%,#27413d 0,#102627 55%,#091619 90%);--width:min(94vw,calc((100dvh - 129px)*8/5),1440px)}
+.hero #landing{background:linear-gradient(85deg,#071a1bea,transparent 57%),linear-gradient(0deg,#0613159c,transparent 60%),url(../herotale/forest.webp) 54% center/cover}
+.hero .brand,.hero h1{font-family:Georgia,"Times New Roman",serif}
+.hero h1{font-size:clamp(45px,7vw,108px);letter-spacing:-.04em;color:#fff5d4;text-shadow:0 4px #453620,0 5px 20px #001918}
+.hero #line{max-width:min(33vw,420px);text-wrap:balance}
+.hero footer{color:#bed5ce}
+.hero #frame,.hero canvas{aspect-ratio:8/5}
+.hero #frame:fullscreen canvas{width:min(100vw,160dvh)}
 [hidden]{display:none!important}
 @media(max-aspect-ratio:1/1){:root{--width:94vw}body{justify-content:start;padding-top:5vh}#landing{background-position:60% center;padding:7%}#frame:not(.active){aspect-ratio:4/5}h1{font-size:12vw}.brand{font-size:18px;gap:6px}header{gap:8px}header button{font-size:14px;padding:0 10px}footer{flex-wrap:wrap;gap:4px;font-size:12px}#frame.active{border-radius:5px}}
 @media(max-height:580px) and (orientation:landscape){:root{--width:min(100vw,177.7778dvh)}header,footer{display:none}#frame{border-radius:0}#landing{padding:5%}h1{font-size:10vh}#start{min-height:40px}#line{margin-bottom:1em}}
+@media(max-aspect-ratio:1/1){.hero{--width:94vw}.hero #landing{align-items:start;background-position:57% center;background-image:linear-gradient(180deg,#051919d9,transparent 63%),url(../herotale/forest.webp)}.hero h1{font-size:14vw}.hero #line{max-width:100%}.hero #frame.active{aspect-ratio:8/5}}
+@media(max-width:560px){.switch{font-size:14px;padding:4px;gap:4px}.switch:before{font-size:16px}header{gap:5px}.brand{letter-spacing:0}.brand svg{width:22px}#help{padding:0 8px;font-size:13px}#expand{width:34px;padding:0}footer{font-size:12px}}
+@media(max-width:360px){.brand svg,.switch:before{display:none}.brand{font-size:16px}}
+@media(max-height:580px) and (orientation:landscape){.hero{--width:min(100vw,160dvh)}.hero h1{font-size:13vh}.hero #line{max-width:48vw}}
