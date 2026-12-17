@@ -37,7 +37,7 @@ q('expand').onclick=async()=>{
 if(matchMedia('(orientation:portrait)').matches)q('hint').textContent='建议横屏 · 首次加载约 97 MB';
 const fetchFile=window.fetch.bind(window);
 const downloaded=new Map();
-const bootstrapFiles=new Set();
+const preloaded=new Map();
 let bootstrapSize=0;
 let activeTransfers=0;
 const waiting=[];
@@ -68,10 +68,10 @@ async function part(path,signal){
         if(done)break;
         bytes+=value.byteLength;
         chunks.push(value);
-        if(!landing.hidden&&bootstrapFiles.has(path)){
+        if(!landing.hidden){
           downloaded.set(path,bytes);
           const total=[...downloaded.values()].reduce((a,b)=>a+b,0);
-          progress(Math.min(85,total/bootstrapSize*85),'正在加载游戏资源　'+(total/1048576).toFixed(1)+' / '+(bootstrapSize/1048576).toFixed(1)+' MB');
+          progress(Math.min(93,total/bootstrapSize*93),'正在加载游戏资源　'+(total/1048576).toFixed(1)+' / '+(bootstrapSize/1048576).toFixed(1)+' MB');
         }
       }
       return new Blob(chunks);
@@ -84,11 +84,25 @@ async function part(path,signal){
     }
   }
 }
-function useFiles(files){
-  for(const name of ['build.wasm','build.data']){
-    bootstrapSize+=files[name].transfer;
-    files[name].files.forEach(path=>bootstrapFiles.add(path));
+async function useFiles(files){
+  // Download scene bundles before the Unity splash screen so slower
+  // connections keep showing the progress indicator during the first load.
+  const resources=Object.values(files);
+  bootstrapSize=resources.reduce((sum,item)=>sum+item.transfer,0);
+  const controller=new AbortController();
+  try{
+    await Promise.all(resources.map(async entry=>{
+      const parts=await Promise.all(entry.files.map(f=>transfer(f,controller.signal)));
+      const body=new Blob(parts);
+      if(body.size!==entry.transfer)throw new Error('Incomplete resource');
+      preloaded.set(entry,body);
+    }));
+  }catch(err){
+    controller.abort();
+    preloaded.clear();
+    throw err;
   }
+  progress(94,'正在初始化游戏…');
   // GitHub Pages serves the small chunks as normal static files.
   // Return the original resource types and lengths to Unity's WebGL loader.
   const entries=new Map(Object.entries(files).map(([k,v])=>[new URL(k,base).pathname,v]));
@@ -98,8 +112,9 @@ function useFiles(files){
     if(url.origin!==base.origin||!entry)return fetchFile(input,options);
     const headers={'Content-Type':entry.mime,'Content-Length':String(entry.size)};
     if(options.method==='HEAD')return new Response(null,{headers});
-    const parts=await Promise.all(entry.files.map(f=>transfer(f,options.signal)));
-    const body=new Blob(parts);
+    let body=preloaded.get(entry);
+    if(body)preloaded.delete(entry);
+    else body=new Blob(await Promise.all(entry.files.map(f=>transfer(f,options.signal))));
     if(body.size!==entry.transfer)throw new Error('Incomplete file '+url.pathname);
     let stream=body.stream();
     if(entry.gzip)stream=stream.pipeThrough(new DecompressionStream('gzip'));
@@ -121,14 +136,14 @@ start.onclick=async()=>{
       return error('请在支持 WebGL 2 的新版 Edge 或 Chrome 中打开，并开启硬件加速。');
     const manifest=await fetchFile('files.json',{cache:'no-cache'});
     if(!manifest.ok)throw new Error('HTTP '+manifest.status);
-    useFiles(await manifest.json());
+    await useFiles(await manifest.json());
     await createUnityInstance(canvas,{
       dataUrl:'build.data',frameworkUrl:'runtime.js',codeUrl:'build.wasm',
       streamingAssetsUrl:'StreamingAssets',companyName:'Starcade',productName:'KingdomDream',
       productVersion:'1.0',autoSyncPersistentDataPath:true,
       cacheControl:()=>'no-store',devicePixelRatio:Math.min(1.5,devicePixelRatio||1),
       showBanner:banner
-    },v=>{if(v>=.9)progress(90,'正在初始化游戏…')});
+    },v=>progress(94+6*v,'正在初始化游戏…'));
     if(failed)return;
     landing.hidden=true;
     frame.classList.add('active');
